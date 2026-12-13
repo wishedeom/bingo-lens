@@ -1,4 +1,4 @@
-const cacheName = 'bingo-lens-static-v1';
+const cacheName = 'bingo-lens-static-v2';
 const appFiles = ['./', './index.html', './styles.css', './app.js', './odds.js', './scanner.js',
   './rank-worker.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
