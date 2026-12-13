@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#33204d">
+  <meta name="description" content="Scan, track and compare standard 75-ball bingo cards.">
+  <title>Bingo Lens</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./"><img src="./icons/icon-192.png" width="39" height="39" alt=""><span>Bingo Lens</span></a>
+      <nav aria-label="App options">
+        <button id="help" class="button quiet help" aria-label="How odds work">?</button>
+        <a class="button download" href="./Bingo-Lens.apk" download="Bingo-Lens.apk">Download Android APK</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow">75-ball bingo</p>
+        <h1 id="headline">Which card is ahead?</h1>
+        <p>Scan your cards and log each call to see which one is most likely to reach bingo first.</p>
+        <div class="actions">
+          <button class="button primary" id="choose-photo">Upload card photo</button>
+          <button class="button on-dark" id="take-photo">Take photo</button>
+        </div>
+        <input id="upload" type="file" accept="image/*" hidden>
+        <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div class="hero-board" aria-hidden="true">
+        <div class="hero-letters"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+        <div class="hero-numbers">
+          <span>02</span><span>17</span><span>31</span><span>47</span><span>61</span>
+          <span>06</span><span>22</span><span>35</span><span>50</span><span>64</span>
+          <span>08</span><span>24</span><span>✦</span><span>54</span><span>69</span>
+          <span>12</span><span>27</span><span>41</span><span>57</span><span>72</span>
+          <span>15</span><span>30</span><span>44</span><span>59</span><span>75</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <aside class="game" aria-labelledby="game-heading">
+        <div class="section-heading"><h2 id="game-heading">Game setup</h2></div>
+        <div class="panel settings">
+          <label for="pattern">Winning pattern</label>
+          <select id="pattern" class="select">
+            <option value="line">Any line</option>
+            <option value="corners">Four corners</option>
+            <option value="blackout">Blackout</option>
+          </select>
+          <label for="horizon">Finish odds window</label>
+          <select id="horizon" class="select"></select>
+        </div>
+        <div class="panel call-panel">
+          <div>
+            <h3>Called numbers</h3>
+            <p id="call-summary" class="muted" aria-live="polite">0 of 75 called</p>
+          </div>
+          <button class="button soft" id="log-calls">Log calls</button>
+        </div>
+      </aside>
+
+      <section class="cards" aria-labelledby="cards-heading">
+        <div class="section-heading"><h2 id="cards-heading">Your cards</h2><button class="button soft" id="manual">Enter manually</button></div>
+        <div id="empty" class="panel empty">
+          <div class="empty-mark" aria-hidden="true">▦</div>
+          <div><h3>No cards yet</h3><p class="muted">Add a 5 × 5 card with a free center, or try the built-in samples.</p></div>
+          <button class="button soft" id="samples">Try sample cards</button>
+        </div>
+        <p id="rank-status" class="rank-status muted" role="status" hidden></p>
+        <div id="ranks" class="card-list"></div>
+      </section>
+    </div>
+    <footer class="footer muted"><p>Cards and calls stay in this browser. Photos are processed on your device.</p><button id="install" class="button soft" hidden>Install web app</button></footer>
+  </main>
+
+  <dialog id="calls-dialog" aria-labelledby="calls-title">
+    <div class="dialog-heading"><h2 id="calls-title">Called numbers</h2><button class="close" aria-label="Close called numbers">×</button></div>
+    <p class="muted" id="dialog-call-summary" aria-live="polite"></p>
+    <div id="ball-grid" class="number-grid" aria-label="Toggle called balls"></div>
+    <div class="dialog-actions"><button id="undo" class="button soft">Undo last</button><button id="reset" class="button soft">Reset calls</button><button class="button strong close-action">View odds</button></div>
+  </dialog>
+
+  <dialog id="card-dialog" aria-labelledby="edit-title">
+    <form id="card-form">
+      <div class="dialog-heading"><h2 id="edit-title">Add a card</h2><button type="button" class="close" aria-label="Close card editor">×</button></div>
+      <label class="input-label" for="card-name">Card name</label>
+      <input class="field" id="card-name" maxlength="32" autocomplete="off">
+      <p id="editor-status" class="muted" role="status"></p>
+      <div id="editor-grid" class="number-grid"></div>
+      <div class="dialog-actions"><button type="button" id="delete" class="button danger" hidden>Delete card</button><button type="button" id="adjust" class="button soft" hidden>Adjust crop</button><button class="button strong" type="submit">Save card</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="photo-dialog" aria-labelledby="photo-title">
+    <div class="dialog-heading"><h2 id="photo-title">Frame the card</h2><button class="close" aria-label="Close photo scanner">×</button></div>
+    <p class="muted" id="crop-instructions">Drag the corners around the 25 cells. Keep the BINGO letter header outside the frame.</p>
+    <div class="crop-area" id="crop-area">
+      <img id="preview" alt="Card photo" draggable="false">
+      <div id="crop-box" class="crop-box" role="group" aria-label="Card crop. Use the arrow keys on a corner to adjust it.">
+        <div class="crop-grid" aria-hidden="true"></div>
+        <button class="handle nw" data-corner="nw" aria-label="Top left crop corner"></button>
+        <button class="handle ne" data-corner="ne" aria-label="Top right crop corner"></button>
+        <button class="handle sw" data-corner="sw" aria-label="Bottom left crop corner"></button>
+        <button class="handle se" data-corner="se" aria-label="Bottom right crop corner"></button>
+      </div>
+    </div>
+    <p id="scan-status" class="muted" role="status" hidden></p>
+    <div class="dialog-actions"><button id="rotate" class="button soft">Rotate 90°</button><button id="reset-crop" class="button soft">Reset crop</button><button id="read" class="button strong">Read numbers</button></div>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-heading"><h2 id="help-title">How odds work</h2><button class="close" aria-label="Close help">×</button></div>
+    <p>Before any calls, standard cards have the same individual odds in a fair draw.</p>
+    <p><strong>Finish odds</strong> are the exact chance a card completes the selected pattern within the chosen number of upcoming calls. Any line includes rows, columns and both diagonals.</p>
+    <p><strong>First-place odds</strong> compare only your saved cards. After calls are logged, 24,000 simulated orders of remaining balls estimate which card finishes first. Cards that finish on the same call split the win evenly. When a card has finished, its result uses your logged call order.</p>
+    <p>To install the web app, use your browser’s install option. On iPhone, use Safari’s Share menu and choose <strong>Add to Home Screen</strong>.</p>
+    <div class="dialog-actions"><button class="button strong close-action">Done</button></div>
+  </dialog>
+</body>
+</html>
